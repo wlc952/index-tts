@@ -29,3 +29,6 @@ desktop.ini
 /checkpoints/*
 !/checkpoints/*.yaml
 /outputs/
+*mp3
+*MP3
+*wav
