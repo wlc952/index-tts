@@ -560,7 +560,7 @@ class UnifiedVoice(nn.Module):
         return conds
 
 
-    def forward(self, speech_conditioning_latent, text_inputs, text_lengths, mel_codes, mel_codes_lengths, emo_speech_conditioning_latent,
+    def forward(self, conds, text_inputs, text_lengths, mel_codes, mel_codes_lengths, emo_speech_conditioning_latent,
                 cond_mel_lengths=None, emo_cond_mel_lengths=None, emo_vec=None, use_speed=None, do_spk_cond=False):
         """
         Forward pass that uses both text and voice in either text conditioning mode or voice conditioning mode
@@ -575,15 +575,15 @@ class UnifiedVoice(nn.Module):
         If return_latent is specified, loss & logits are not computed or returned. Only the predicted latents are returned.
         """
 
-        if do_spk_cond:
-            speech_conditioning_latent = self.get_conditioning(speech_conditioning_latent.transpose(1,2), cond_mel_lengths)
-        else:
-            speech_conditioning_latent = speech_conditioning_latent
+        # if do_spk_cond:
+        #     speech_conditioning_latent = self.get_conditioning(speech_conditioning_latent.transpose(1,2), cond_mel_lengths)
+        # else:
+        #     speech_conditioning_latent = speech_conditioning_latent
 
-        if emo_vec is None:
-            emo_vec_syn_ori = self.get_emo_conditioning(emo_speech_conditioning_latent.transpose(1,2), emo_cond_mel_lengths)
-            emo_vec_syn = self.emovec_layer(emo_vec_syn_ori)
-            emo_vec = self.emo_layer(emo_vec_syn)
+        # if emo_vec is None:
+        #     emo_vec_syn_ori = self.get_emo_conditioning(emo_speech_conditioning_latent.transpose(1,2), emo_cond_mel_lengths)
+        #     emo_vec_syn = self.emovec_layer(emo_vec_syn_ori)
+        #     emo_vec = self.emo_layer(emo_vec_syn)
 
         text_inputs = self.set_text_padding(text_inputs, text_lengths)
         text_inputs = F.pad(text_inputs, (0, 1), value=self.stop_text_token)
@@ -591,9 +591,9 @@ class UnifiedVoice(nn.Module):
         mel_codes = self.set_mel_padding(mel_codes, mel_codes_lengths)
         mel_codes = F.pad(mel_codes, (0, 1), value=self.stop_mel_token)
 
-        duration_emb = self.speed_emb(torch.zeros_like(use_speed))
-        duration_emb_half = self.speed_emb(torch.ones_like(use_speed))
-        conds = torch.cat((speech_conditioning_latent + emo_vec.unsqueeze(1), duration_emb_half.unsqueeze(1), duration_emb.unsqueeze(1)), 1)
+        # duration_emb = self.speed_emb(torch.zeros_like(use_speed))
+        # duration_emb_half = self.speed_emb(torch.ones_like(use_speed))
+        # conds = torch.cat((speech_conditioning_latent + emo_vec.unsqueeze(1), duration_emb_half.unsqueeze(1), duration_emb.unsqueeze(1)), 1)
         text_inputs, text_targets = self.build_aligned_inputs_and_targets(text_inputs, self.start_text_token, self.stop_text_token)
         text_emb = self.text_embedding(text_inputs) + self.text_pos_embedding(text_inputs)
         mel_codes, mel_targets = self.build_aligned_inputs_and_targets(mel_codes, self.start_mel_token, self.stop_mel_token)
@@ -707,6 +707,8 @@ class UnifiedVoice(nn.Module):
         
         print("【speech_conditioning_latent shape】：", speech_conditioning_latent.shape)
         print("【emo_vec shape】：", emo_vec.shape)
+        print("【duration_emb shape】：", duration_emb.shape)
+        print("【duration_emb_half shape】：", duration_emb_half.shape)
         print("【conds_latent shape】：", conds_latent.shape)
 
         input_ids, inputs_embeds, attention_mask = self.prepare_gpt_inputs(conds_latent, text_inputs)

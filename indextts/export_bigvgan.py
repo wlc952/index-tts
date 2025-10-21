@@ -166,7 +166,7 @@ def export_bigvgan_onnx():
     model.remove_weight_norm()
 
     n_mels = cfg.s2mel["preprocess_params"]["spect_params"]["n_mels"]
-    mel = torch.randn(1, n_mels, 1024)
+    mel = torch.randn(1, n_mels, 880)
 
     with torch.no_grad():
         ref = model(mel)
