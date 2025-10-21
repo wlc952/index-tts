@@ -83,7 +83,7 @@ model_transform.py \
     --model_def ${onnx_dir}/semantic_codec.onnx \
     --mlir semantic_codec.mlir
 
-model_deploy.py \   
+model_deploy.py \
     --mlir semantic_codec.mlir \
     --quantize F16 \
     --chip ${chip} \
@@ -95,7 +95,7 @@ model_transform.py \
     --model_def ${onnx_dir}/campplus_model.onnx \
     --mlir campplus_model.mlir
 
-model_deploy.py \   
+model_deploy.py \
     --mlir campplus_model.mlir \
     --quantize F16 \
     --chip ${chip} \
